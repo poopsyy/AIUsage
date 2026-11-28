@@ -37,7 +37,7 @@ public typealias UpdateTransport = @Sendable (URLRequest) async throws -> (Data,
 /// Asks GitHub for the latest release, at most once a day. Every failure returns nil, with no message:
 /// while the repository is private GitHub answers 404, and offline is not worth a warning.
 public enum UpdateCheck {
-    public static let latestReleaseURL = URL(string: "https://api.github.com/repos/poopsyy/ouralabs-AIUsage/releases/latest")!
+    public static let latestReleaseURL = URL(string: "https://api.github.com/repos/poopsyy/AIUsage/releases/latest")!
     public static let interval: TimeInterval = 86_400
 
     static func request() -> URLRequest {
@@ -77,7 +77,7 @@ public enum UpdateCheck {
               let body = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               body["draft"] as? Bool != true, body["prerelease"] as? Bool != true,
               let tag = body["tag_name"] as? String, let latest = AppVersion(tag), latest > installed,
-              let url = URL(string: "https://github.com/poopsyy/ouralabs-AIUsage/releases/tag/v\(latest)") else { return nil }
+              let url = URL(string: "https://github.com/poopsyy/AIUsage/releases/tag/v\(latest)") else { return nil }
         return AvailableUpdate(version: latest.description, url: url)
     }
 

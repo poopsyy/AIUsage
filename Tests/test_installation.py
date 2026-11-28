@@ -40,7 +40,7 @@ while [[ $# -gt 0 ]]; do
   if [[ "$1" == --output ]]; then output="$2"; shift 2; else url="$1"; shift; fi
 done
 if [[ "$url" == */releases/latest ]]; then
-  echo -n 'https://github.com/poopsyy/ouralabs-AIUsage/releases/tag/v0.2.0'
+  echo -n 'https://github.com/poopsyy/AIUsage/releases/tag/v0.2.0'
 else
   cp "$FIXTURE_ASSETS/${url##*/}" "$output"
 fi

@@ -26,10 +26,10 @@ def render(version, assets):
   version "{version}"
   sha256 "{digest}"
 
-  url "https://github.com/poopsyy/ouralabs-AIUsage/releases/download/v#{{version}}/AI-Usage-#{{version}}-macos-universal.zip"
+  url "https://github.com/poopsyy/AIUsage/releases/download/v#{{version}}/AI-Usage-#{{version}}-macos-universal.zip"
   name "AI Usage"
   desc "Menu bar monitor for Claude and Codex subscription allowances"
-  homepage "https://github.com/poopsyy/ouralabs-AIUsage"
+  homepage "https://github.com/poopsyy/AIUsage"
 
   depends_on macos: :sonoma
 
@@ -37,7 +37,7 @@ def render(version, assets):
 
   caveats <<~EOS
     Early builds are ad-hoc signed and not notarized by Apple.
-    See https://github.com/poopsyy/ouralabs-AIUsage#installation
+    See https://github.com/poopsyy/AIUsage#installation
     Provider tools (Codex CLI and/or Claude Code) must be installed separately.
   EOS
 end

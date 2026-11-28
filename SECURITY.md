@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-Please don't post tokens, Claude or Codex settings, account data or exploit details in a public issue. Use **Security → Report a vulnerability** on the [repository](https://github.com/poopsyy/ouralabs-AIUsage/security) if it is available. If it isn't, open an issue that asks for a private way to report, without any details.
+Please don't post tokens, Claude or Codex settings, account data or exploit details in a public issue. Use **Security → Report a vulnerability** on the [repository](https://github.com/poopsyy/AIUsage/security) if it is available. If it isn't, open an issue that asks for a private way to report, without any details.
 
 Include the version, what an attacker could do, and steps to reproduce with made-up data. Fixes go into the latest release and `main`.
 

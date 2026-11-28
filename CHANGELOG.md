@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.2 - 2026-11-28
+
+### Changed
+
+- The repository is now `github.com/poopsyy/AIUsage`. Old links, the Homebrew tap and the update check in earlier versions redirect to it.
+
+### Fixed
+
+- The installer's and Homebrew's "Setup" link opens the README's Installation section again.
+
 ## 0.3.1 - 2026-11-28
 
 ### Added
@@ -52,7 +62,7 @@
 - Removed **Forget experimental connection**: it deleted a Keychain item that no released version created.
 - Settings and docs no longer describe Claude support as unverified; it has been checked against Claude Code 2.1.309.
 - The bundle ID is now `io.github.poopsyy.ai-usage` instead of the placeholder `dev.local.ai-usage-widget`. Executable paths and pause states carry over; macOS asks for notification permission again if alerts were on, and launch at login must be turned on again.
-- Homebrew installs from this repository instead of the separate `poopsyy/tap`, which is retired. (The repository was renamed later; the tap command is now `brew tap poopsyy/aiusage https://github.com/poopsyy/ouralabs-AIUsage`.)
+- Homebrew installs from this repository instead of the separate `poopsyy/tap`, which is retired. (The repository was renamed later; the tap command is now `brew tap poopsyy/aiusage https://github.com/poopsyy/AIUsage`.)
 - Releases ship one universal app for Apple silicon and Intel. The installer and Homebrew cask use it, and the installer still installs per-architecture archives of older releases.
 
 ### Fixed

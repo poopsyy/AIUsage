@@ -18,12 +18,12 @@ It refreshes every 5 minutes, can alert you at 80% and 95% used, and can start a
 - macOS 14 or later, on Apple silicon or Intel.
 - [Claude Code](https://code.claude.com/docs/en/setup), [Codex CLI](https://developers.openai.com/codex/cli) or the Codex app, signed in with a subscription. The Claude desktop app alone is not enough, and API-key logins have no limits to show.
 
-## Install
+## Installation
 
 **Homebrew**
 
 ```sh
-brew tap poopsyy/aiusage https://github.com/poopsyy/ouralabs-AIUsage
+brew tap poopsyy/aiusage https://github.com/poopsyy/AIUsage
 brew trust --cask poopsyy/aiusage/ai-usage
 brew install --cask ai-usage
 ```
@@ -31,14 +31,14 @@ brew install --cask ai-usage
 **Install script**
 
 ```sh
-curl -fsSL https://github.com/poopsyy/ouralabs-AIUsage/releases/latest/download/install.sh | bash
+curl -fsSL https://github.com/poopsyy/AIUsage/releases/latest/download/install.sh | bash
 ```
 
 It checks the download's checksum and signature, then installs into `~/Applications` without sudo.
 
 **Download**
 
-Get the zip from [Releases](https://github.com/poopsyy/ouralabs-AIUsage/releases), unzip it and move **AI Usage.app** to Applications.
+Get the zip from [Releases](https://github.com/poopsyy/AIUsage/releases), unzip it and move **AI Usage.app** to Applications.
 
 The app is not notarized by Apple. Homebrew and the install script take care of that. If you downloaded the zip in a browser and macOS blocks the app, run:
 

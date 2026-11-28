@@ -29,7 +29,7 @@ if [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then archite
 case "$architecture" in arm64|x86_64) ;; *) fail "Unsupported architecture: $architecture." ;; esac
 if pgrep -x AIUsage >/dev/null; then fail 'Quit AI Usage before installing or updating.'; fi
 
-repository='https://github.com/poopsyy/ouralabs-AIUsage'
+repository='https://github.com/poopsyy/AIUsage'
 download() {
   curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
     --connect-timeout 15 --max-time 300 --retry 2 "$@"
@@ -93,4 +93,4 @@ mv "$app" "$destination"
 echo "Installed $destination"
 echo "Open it from Finder. Download builds are ad-hoc signed and not notarized by Apple."
 echo "If macOS blocks it, review System Settings → Privacy & Security → Open Anyway."
-echo 'Provider tools are installed separately. Setup: https://github.com/poopsyy/ouralabs-AIUsage#installation'
+echo 'Provider tools are installed separately. Setup: https://github.com/poopsyy/AIUsage#installation'

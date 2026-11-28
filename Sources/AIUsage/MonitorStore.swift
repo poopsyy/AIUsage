@@ -344,7 +344,7 @@ final class MonitorStore: ObservableObject {
     private func savedUpdate() -> AvailableUpdate? {
         guard let installed = Self.installedVersion, let text = UserDefaults.standard.string(forKey: "availableUpdate"),
               let found = AppVersion(text), let current = AppVersion(installed), found > current,
-              let url = URL(string: "https://github.com/poopsyy/ouralabs-AIUsage/releases/tag/v\(found)") else { return nil }
+              let url = URL(string: "https://github.com/poopsyy/AIUsage/releases/tag/v\(found)") else { return nil }
         return AvailableUpdate(version: found.description, url: url)
     }
     /// Asks GitHub at most once a day. Failures leave the popover as it was.
@@ -458,7 +458,7 @@ final class MonitorStore: ObservableObject {
             providers[.codex] = ProviderState(snapshot: codex, phase: .connected)
         }
         lastReadings = [.claude: claude, .codex: codex]
-        if state == .normal, let url = URL(string: "https://github.com/poopsyy/ouralabs-AIUsage/releases/tag/v0.3.1") {
+        if state == .normal, let url = URL(string: "https://github.com/poopsyy/AIUsage/releases/tag/v0.3.1") {
             availableUpdate = AvailableUpdate(version: "0.3.1", url: url)
         }
         usagePeriod = LaunchOptions.previewPeriod

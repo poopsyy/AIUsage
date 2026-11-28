@@ -7,8 +7,8 @@ Bug fixes, doc fixes and small, focused pull requests are welcome. Follow the [C
 You need macOS 14 or later, Swift 6 or later, Apple's Command Line Tools (`xcode-select --install`) and Python 3. Full Xcode is optional.
 
 ```sh
-git clone https://github.com/poopsyy/ouralabs-AIUsage.git
-cd ouralabs-AIUsage
+git clone https://github.com/poopsyy/AIUsage.git
+cd AIUsage
 bash scripts/test.sh
 bash scripts/build-app.sh
 open "dist/AI Usage.app"
@@ -42,7 +42,7 @@ git diff --check
 - Add a test when behavior changes. Update the docs and the changelog when users would notice.
 - Use made-up data in tests and screenshots. Never commit tokens, account data, personal paths, Claude settings backups or real usage numbers.
 - In the pull request, say what was wrong, what changed and what you ran. Keep it to one change.
-- Bugs and ideas go to [Issues](https://github.com/poopsyy/ouralabs-AIUsage/issues). Include versions and steps, and leave out private data.
+- Bugs and ideas go to [Issues](https://github.com/poopsyy/AIUsage/issues). Include versions and steps, and leave out private data.
 
 ## Model prices
 

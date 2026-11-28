@@ -40,7 +40,7 @@ final class UpdateCheckTests {
         let update = UpdateCheck.newerRelease(in: release("v0.3.1"), than: "0.3.0")
         expectEqual(update?.version, "0.3.1")
         // The link comes from the tag, never from the reply.
-        expectEqual(update?.url.absoluteString, "https://github.com/poopsyy/ouralabs-AIUsage/releases/tag/v0.3.1")
+        expectEqual(update?.url.absoluteString, "https://github.com/poopsyy/AIUsage/releases/tag/v0.3.1")
         expectNil(UpdateCheck.newerRelease(in: release("v0.3.0"), than: "0.3.0"))
         expectNil(UpdateCheck.newerRelease(in: release("v0.2.0"), than: "0.3.0"))
         expectNil(UpdateCheck.newerRelease(in: release("v0.4.0", extra: ",\"draft\":true"), than: "0.3.0"))
