@@ -1,0 +1,81 @@
+name: Draft app release
+on:
+  push:
+    tags: ['v[0-9]*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/test.sh
+      # Tests run natively on both architectures; one universal app is packaged.
+      - name: Build the tagged version
+        if: matrix.architecture == 'arm64'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bash scripts/package-release.sh "$RELEASE_TAG"
+      - if: matrix.architecture == 'arm64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-universal
+          path: |
+            dist/AI-Usage-*.zip
+            dist/AI-Usage-*.zip.sha256
+          if-no-files-found: error
+  draft:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release-assets
+      - name: Verify the archive and add the curl installer
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          # Publishing the draft updates Casks/ai-usage.rb (see cask.yml); this only checks the cask can be generated.
+          python3 scripts/generate-cask.py "$RELEASE_TAG" release-assets > /dev/null
+          cp scripts/install.sh release-assets/install.sh
+      - name: Create or update a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [[ "$draft" != true ]]; then
+              echo 'Refusing to overwrite an already published release.' >&2
+              exit 1
+            fi
+            gh release upload "$RELEASE_TAG" release-assets/* --clobber
+          else
+            gh release create "$RELEASE_TAG" release-assets/* \
+              --verify-tag --draft --title "AI Usage $RELEASE_TAG" \
+              --notes-file .github/release-notes.md
+          fi

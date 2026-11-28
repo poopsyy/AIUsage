@@ -1,0 +1,39 @@
+name: macOS checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/test.sh
+      # Tests run natively on both architectures; one universal app is packaged.
+      - if: matrix.architecture == 'arm64'
+        run: bash scripts/package-release.sh
+      - if: matrix.architecture == 'arm64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Usage-macos-universal
+          path: |
+            dist/AI-Usage-*.zip
+            dist/AI-Usage-*.zip.sha256
+          if-no-files-found: error

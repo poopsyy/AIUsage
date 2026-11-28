@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Variant for 32 px and below: stroke 110 instead of 72, spark scaled 1.15 around its center (512, 514). -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22252e"/>
+      <stop offset="1" stop-color="#0d0e13"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+  <path d="M326.74 715.26 A262 262 0 1 1 697.26 715.26" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="110" stroke-linecap="round"/>
+  <path d="M326.74 715.26 A262 262 0 1 1 754.06 429.74" fill="none" stroke="#f0875f" stroke-width="110" stroke-linecap="round"/>
+  <path transform="translate(512 514) scale(1.15) translate(-512 -514)" d="M512 382 C528 474 552 498 644 514 C552 530 528 554 512 646 C496 554 472 530 380 514 C472 498 496 474 512 382 Z" fill="#f6efe6"/>
+</svg>
