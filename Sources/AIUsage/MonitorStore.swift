@@ -390,7 +390,7 @@ final class MonitorStore: ObservableObject {
     func updateNotificationStatus() async {
         let status = await UNUserNotificationCenter.current().notificationSettings()
         if status.authorizationStatus == .denied { notificationStatus = "Allow AI Usage in System Settings → Notifications." }
-        else { notificationStatus = alertsEnabled ? "At 80% and 95% used" : "" }
+        else { notificationStatus = "" }
     }
     /// Runs when a reading changes. A request during a run is queued, never dropped.
     private func evaluateAlerts() async {
@@ -480,7 +480,9 @@ final class MonitorStore: ObservableObject {
             .init(tool: .codex, name: "gpt-6-astra", tokens: 2_003_000_000, cost: 3_112),
             .init(tool: .codex, name: "gpt-6.1-sol", tokens: 2_854_000_000, cost: 754.8),
             .init(tool: .claude, name: "claude-fable-5-2", tokens: 406_000_000, cost: 334),
-            .init(tool: .claude, name: "claude-sonnet-5-5", tokens: 173_000_000, cost: 45.2)
+            .init(tool: .claude, name: "claude-sonnet-5-5", tokens: 173_000_000, cost: 45.2),
+            .init(tool: .codex, name: "gpt-5.6-sol", tokens: 387_000_000, cost: 255),
+            .init(tool: .codex, name: "codex-auto-review", tokens: 594_000_000, cost: nil)
         ], firstUse: Calendar.current.date(byAdding: .day, value: -89, to: now))
     }
 }

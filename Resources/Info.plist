@@ -5,8 +5,8 @@
     <key>CFBundleName</key><string>AI Usage</string>
     <key>CFBundleDisplayName</key><string>AI Usage</string>
     <key>CFBundleIdentifier</key><string>io.github.poopsyy.ai-usage</string>
-    <key>CFBundleVersion</key><string>0.3.2</string>
-    <key>CFBundleShortVersionString</key><string>0.3.2</string>
+    <key>CFBundleVersion</key><string>0.3.3</string>
+    <key>CFBundleShortVersionString</key><string>0.3.3</string>
     <key>CFBundleExecutable</key><string>AIUsage</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>

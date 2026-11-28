@@ -36,14 +36,14 @@ In `~/Library/Application Support/AI Usage/`:
 
 The folder is readable only by you. A saved reading is shown only after the tool confirms it is the same account. Alert records older than 35 days are dropped the next time an alert is sent. Turning the status line backup off removes only `claude-integration.json`; the other files stay until you delete the folder. There is no usage history beyond today's totals.
 
-macOS preferences store the executable paths you chose, which tools are paused, the appearance and alert settings, the update check setting and when it last ran, and the newest version found. macOS stores the launch-at-login and notification permissions.
+macOS preferences store the executable paths you chose, which tools have **Check limits** turned off, the appearance and alert settings, the update check setting and when it last ran, and the newest version found. macOS stores the launch-at-login and notification permissions.
 
 **The settings backup can contain private values from your Claude settings.** Keep it, do not post it, and never attach the data folder to an issue.
 
 Notifications show the tool name, the limit name and the percent used. They can appear on screen depending on your macOS settings.
 
-## Pause and delete
+## Turn off and delete
 
-Pause stops the checks and alerts for one tool, hides its reading, and leaves the tool signed in.
+Turning off **Check limits** stops the checks and alerts for one tool, hides its reading, and leaves the tool signed in.
 
 To remove everything: turn off the status line backup (this restores your status line), turn off launch at login, quit, delete the app and the data folder. Optionally delete the preferences for `io.github.poopsyy.ai-usage` (and `dev.local.ai-usage-widget`, used by version 0.1.0). Removing the app does not remove or sign out Claude Code or Codex. See [Uninstall](README.md#uninstall).

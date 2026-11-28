@@ -82,10 +82,11 @@ final class UsageTextTests {
         expectEqual(UsageText.totalCost(24.6), "$25")
         expectEqual(UsageText.totalCost(0.4), "$0.40")
         expectEqual(UsageText.totalCost(0), "$0")
-        expectEqual(UsageText.modelCost(nil), "no price")
+        expectEqual(UsageText.modelCost(nil), "–")
         expectEqual(UsageText.modelCost(15.7), "$16")
         expectEqual(UsageText.modelCost(0.423), "$0.42")
-        expectEqual(UsageText.modelCost(0.001), "under $0.01")
+        expectEqual(UsageText.modelCost(0.001), "<$0.01")
+        expectEqual(UsageText.totalCost(0.004), "<$0.01")
         expectEqual(UsageText.tokens(4_100_000), "4.1M")
         expectEqual(UsageText.tokens(12_400_000), "12M")
         expectEqual(UsageText.tokens(999_960), "1.0M")
@@ -154,6 +155,17 @@ final class UsageTextTests {
         expectTrue(none.topModels.isEmpty)
         expectTrue(none.costByTool.isEmpty)
         expectNil(UsageText.unpricedNote([]))
+
+        // More than five models: the rest go in one row, so the rows add up to the total.
+        expectEqual(summary.others.map(\.name), ["codex-auto-review"])
+        expectEqual(summary.othersTokens, 300_000)
+        expectNil(summary.othersCost)
+        let many = UsageSummary(logsFound: true, sessions: 1, models: (1...8).map { .init(tool: .codex, name: "m\($0)", tokens: $0 * 10, cost: Double($0)) })
+        expectEqual(many.topModels.map(\.name), ["m8", "m7", "m6", "m5", "m4"])
+        expectEqual(many.others.count, 3)
+        expectEqual(many.othersTokens, 60)
+        expectEqual(many.othersCost, 6)
+        expectEqual(many.topModels.compactMap(\.cost).reduce(0, +) + (many.othersCost ?? 0), many.cost)
     }
 
     /// The same calls the popover window makes when it opens and closes.

@@ -59,8 +59,7 @@ struct MonitorView: View {
                          lastReading: store.lastReadings[provider], now: store.now, theme: theme,
                          resume: { store.setPaused(provider, false) }, cancel: { store.cancelSignIn(provider) })
             }
-            UsageSection(period: store.usagePeriod, summary: store.usage[store.usagePeriod], theme: theme,
-                         select: { store.setUsagePeriod($0) })
+            UsageSection(period: store.usagePeriod, usage: store.usage, theme: theme, select: { store.setUsagePeriod($0) })
             Rectangle().fill(theme.divider).frame(height: 1)
             SystemRow(model: store.system, theme: theme)
         }
@@ -182,6 +181,10 @@ private struct WindowVisibility: NSViewRepresentable {
             observers.forEach(NotificationCenter.default.removeObserver)
             observers = []
             guard let window else { report(false); return }
+            // When the popover changes height, macOS resizes the window a moment before SwiftUI redraws.
+            // An opaque window showed that moment as a white flash; a clear one shows nothing.
+            window.isOpaque = false
+            window.backgroundColor = .clear
             for name in [NSWindow.didChangeOcclusionStateNotification, NSWindow.willCloseNotification] {
                 observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] note in
                     MainActor.assumeIsolated {
@@ -407,9 +410,16 @@ private struct CommandBox: View {
 
 private struct UsageSection: View {
     let period: UsagePeriod
-    let summary: UsageSummary?
+    let usage: [UsagePeriod: UsageSummary]
     let theme: Theme
     let select: (UsagePeriod) -> Void
+
+    /// The longest period loaded, shown dimmed while another period loads for the first time.
+    private var longest: UsageSummary? { [UsagePeriod.ninetyDays, .week, .today].lazy.compactMap { usage[$0] }.first }
+    /// The first load of a period keeps the last numbers on screen, dimmed, so nothing jumps.
+    private var loading: Bool { usage[period] == nil }
+    private var shown: UsageSummary? { usage[period] ?? longest }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
@@ -420,72 +430,80 @@ private struct UsageSection: View {
                 }
                 .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
                 Spacer(minLength: 8)
-                if let summary, summary.tokens > 0 {
+                if loading {
+                    ProgressView().controlSize(.small).help("Reading logs")
+                } else if let summary = shown, summary.tokens > 0 {
                     Text("\(UsageText.tokens(summary.tokens)) tokens · \(UsageText.grouped(summary.sessions)) session\(summary.sessions == 1 ? "" : "s")")
                         .font(.system(size: 12)).foregroundStyle(theme.sub).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
-            if let summary {
-                details(summary)
+            if let summary = shown {
+                if summary.logsFound {
+                    details(summary).opacity(loading ? 0.4 : 1)
+                } else {
+                    Text("No logs found").font(.system(size: 12)).foregroundStyle(theme.sub)
+                        .help("No Claude Code or Codex logs on this Mac.")
+                }
             } else {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
                     Text("Reading logs").font(.system(size: 12)).foregroundStyle(theme.sub)
                 }
-                .frame(height: 34, alignment: .leading)
             }
         }
         .padding(.horizontal, 4)
     }
 
     @ViewBuilder private func details(_ summary: UsageSummary) -> some View {
-        if !summary.logsFound {
-            Text("No logs found").font(.system(size: 12)).foregroundStyle(theme.sub)
-                .help("No Claude Code or Codex logs on this Mac.")
-        } else if summary.tokens == 0 {
-            Text("No usage yet").font(.system(size: 12)).foregroundStyle(theme.sub)
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(summary.cost == 0 && !summary.unpriced.isEmpty ? "no price" : UsageText.totalCost(summary.cost)).font(.system(size: 28, weight: .bold)).monospacedDigit()
-                Text("API equivalent").font(.system(size: 12)).foregroundStyle(theme.sub)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(UsageText.totalCost(summary.cost)).font(.system(size: 28, weight: .bold)).monospacedDigit()
+            Text("API equivalent").font(.system(size: 12)).foregroundStyle(theme.sub)
+        }
+        .accessibilityElement(children: .combine)
+        .help(costHelp(summary))
+        costBar(summary)
+        VStack(spacing: 5) {
+            ForEach(summary.topModels) { model in
+                modelRow(dot: model.cost == nil ? theme.grey : theme.tool(model.tool), name: UsageText.modelName(model.name),
+                         tokens: model.tokens, cost: model.cost)
+                    .help(model.cost == nil ? "No public price" : "")
             }
-            .accessibilityElement(children: .combine)
-            .help(costHelp(summary))
-            costBar(summary)
-            VStack(spacing: 5) {
-                ForEach(summary.topModels) { model in
-                    HStack(spacing: 8) {
-                        RoundedRectangle(cornerRadius: 2).fill(model.cost == nil ? theme.grey : theme.tool(model.tool)).frame(width: 8, height: 8)
-                        Text(UsageText.modelName(model.name)).lineLimit(1).truncationMode(.tail)
-                        Spacer(minLength: 4)
-                        Text(UsageText.tokens(model.tokens)).foregroundStyle(theme.sub).frame(width: 64, alignment: .trailing)
-                        Text(UsageText.modelCost(model.cost)).fontWeight(.semibold).frame(width: 72, alignment: .trailing)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .font(.system(size: 12)).monospacedDigit()
-            // Unpriced models already in the list say "no price" there; name only the hidden ones.
-            let shown = Set(summary.topModels.map(\.id))
-            if let note = UsageText.unpricedNote(summary.unpriced.filter { !shown.contains($0.id) }) {
-                Text(note).font(.system(size: 12)).foregroundStyle(theme.sub).fixedSize(horizontal: false, vertical: true)
-                    .help("These models have no public price.")
+            if !summary.others.isEmpty {
+                modelRow(dot: theme.grey, name: "Other (\(summary.others.count))", tokens: summary.othersTokens, cost: summary.othersCost)
+                    .help(summary.others.map { UsageText.modelName($0.name) }.joined(separator: ", "))
             }
         }
+        .font(.system(size: 12)).monospacedDigit()
+    }
+
+    private func modelRow(dot: Color, name: String, tokens: Int, cost: Double?) -> some View {
+        HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 2).fill(dot).frame(width: 8, height: 8)
+            Text(name).lineLimit(1).truncationMode(.tail)
+            Spacer(minLength: 4)
+            Text(UsageText.tokens(tokens)).foregroundStyle(theme.sub).frame(width: 64, alignment: .trailing)
+            Text(UsageText.modelCost(cost)).fontWeight(.semibold).foregroundStyle(cost == nil ? theme.sub : theme.text)
+                .frame(width: 72, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func costHelp(_ summary: UsageSummary) -> String {
-        let base = "What these tokens would cost at public API prices."
+        var lines = ["What these tokens would cost at public API prices."]
+        if let note = UsageText.unpricedNote(summary.unpriced) { lines.append("\(note) (no public price).") }
         // Say when the logs start, if that is well inside the 90 days (Claude Code deletes logs after 30).
-        guard period == .ninetyDays, let first = summary.firstUse,
-              first.timeIntervalSince(period.start()) > 86_400 else { return base }
-        return "\(UsageText.since(first)). \(base)"
+        if period == .ninetyDays, let first = summary.firstUse, first.timeIntervalSince(period.start()) > 86_400 {
+            lines.insert("\(UsageText.since(first)).", at: 0)
+        }
+        return lines.joined(separator: " ")
     }
 
     @ViewBuilder private func costBar(_ summary: UsageSummary) -> some View {
         let parts = ProviderID.allCases.compactMap { tool in summary.costByTool[tool].map { (tool, $0) } }
         let total = parts.reduce(0) { $0 + $1.1 }
-        if total > 0 {
+        if total <= 0 {
+            RoundedRectangle(cornerRadius: 4).fill(theme.track).frame(height: 8)
+        } else {
             GeometryReader { proxy in
                 let gaps = CGFloat(max(0, parts.count - 1)) * 2
                 HStack(spacing: 2) {

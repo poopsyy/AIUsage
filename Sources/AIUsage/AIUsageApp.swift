@@ -112,6 +112,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settingsWindow.contentView = settingsHost
             settingsWindow.orderFront(nil)
             settingsHost.layoutSubtreeIfNeeded()
+            settingsWindow.setContentSize(settingsHost.fittingSize)
+            settingsHost.layoutSubtreeIfNeeded()
             settingsWindow.display()
             guard let bitmap = settingsHost.bitmapImageRepForCachingDisplay(in: settingsHost.bounds) else {
                 throw UsageError.unavailable("Could not render sample Settings.")

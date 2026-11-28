@@ -28,6 +28,11 @@ public struct UsageSummary: Equatable, Sendable {
     public var topModels: [Model]
     /// Every model with usage but no price, most tokens first.
     public var unpriced: [Model]
+    /// Models after the top five, shown together as one "Other" row so the rows add up to the total.
+    public var others: [Model]
+    public var othersTokens: Int { others.reduce(0) { $0 + $1.tokens } }
+    /// Nil when none of them has a price.
+    public var othersCost: Double? { others.allSatisfy { $0.cost == nil } ? nil : others.compactMap(\.cost).reduce(0, +) }
     /// The earliest request counted, or nil when there is none.
     public var firstUse: Date?
 
@@ -50,6 +55,7 @@ public struct UsageSummary: Equatable, Sendable {
         for model in used { if let cost = model.cost, cost > 0 { byTool[model.tool, default: 0] += cost } }
         costByTool = byTool
         topModels = Array(sorted.prefix(5))
+        others = Array(sorted.dropFirst(5))
         unpriced = sorted.filter { $0.cost == nil }
     }
 
@@ -177,12 +183,15 @@ public enum UsageText {
         return "$" + grouped(Int(cost.rounded()))
     }
 
-    /// One model's cost: "$16", "$0.42", "under $0.01", or "no price".
+    /// The placeholder for a value with nothing to show: no use in the period, or no public price.
+    public static let none = "–"
+
+    /// One model's cost: "$16", "$0.42", "<$0.01", or "–" when the model has no public price.
     public static func modelCost(_ cost: Double?) -> String {
-        guard let cost, cost.isFinite else { return "no price" }
+        guard let cost, cost.isFinite else { return none }
         if cost >= 1 { return "$" + grouped(Int(cost.rounded())) }
         if cost >= 0.01 { return String(format: "$%.2f", locale: Locale(identifier: "en_US_POSIX"), cost) }
-        return cost > 0 ? "under $0.01" : "$0"
+        return cost > 0 ? "<$0.01" : "$0"
     }
 
     /// "12B", "4.1M", "380K", "950".

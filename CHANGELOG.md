@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.3 - 2026-11-28
+
+### Changed
+
+- Settings has a simpler layout. **Check limits** replaces the Pause button, program locations are set with **Choose…** and **Reset** instead of a text field and Save button, and **Open Data Folder** and **Quit AI Usage** sit together at the bottom.
+
+### Fixed
+
+- Switching between Today, 7 days and 90 days no longer flashes white when the popover changes height, and the first load of a period keeps the last numbers on screen instead of a shorter loading row.
+- Models after the top five are shown together in an "Other" row, so the rows add up to the total.
+- Costs below one cent read "<$0.01", and models with no public price show "–" with a tooltip, instead of "under $0.01" and "no price".
+
 ## 0.3.2 - 2026-11-28
 
 ### Changed
