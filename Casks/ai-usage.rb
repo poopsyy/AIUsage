@@ -1,6 +1,6 @@
 cask "ai-usage" do
-  version "0.3.3"
-  sha256 "bf2aefb632d27769ea8aa31782c58ebf8fd72351b71d92e0c0134a72253e7f11"
+  version "0.3.4"
+  sha256 "03def0eef344d481f6d66b4ed0025570a50b2b95a1c0743085268c4087bcef12"
 
   url "https://github.com/poopsyy/AIUsage/releases/download/v#{version}/AI-Usage-#{version}-macos-universal.zip"
   name "AI Usage"
