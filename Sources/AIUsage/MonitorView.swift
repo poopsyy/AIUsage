@@ -193,23 +193,12 @@ private struct WindowVisibility: NSViewRepresentable {
                     }
                 })
             }
-            // macOS keeps a resized window's bottom edge in place. Move it back so the top stays under
-            // the menu bar and only the bottom grows or shrinks, e.g. when switching usage periods.
-            observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: window, queue: nil) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, self.visible, let top = self.top, abs(window.frame.maxY - top) > 0.5 else { return }
-                    window.setFrameTopLeftPoint(NSPoint(x: window.frame.minX, y: top))
-                }
-            })
             report(window.occlusionState.contains(.visible))
         }
         func detach() { observers.forEach(NotificationCenter.default.removeObserver); observers = []; report(false) }
-        /// The window's top edge while it is open, in screen coordinates.
-        private var top: CGFloat?
         private func report(_ value: Bool) {
             guard value != visible else { return }
             visible = value
-            top = value ? window?.frame.maxY : nil
             if ProcessInfo.processInfo.environment["AI_USAGE_DEBUG_POPOVER"] != nil { fputs("popover \(value ? "open" : "closed")\n", stderr) }
             onChange(value)
         }

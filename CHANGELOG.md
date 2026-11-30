@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 - 2026-12-01
+
+### Fixed
+
+- The top of the popover stays put again when its height changes, as in 0.3.3. Only the bottom grows or shrinks.
+
 ## 0.3.4 - 2026-11-28
 
 ### Fixed
