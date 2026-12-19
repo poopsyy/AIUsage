@@ -423,12 +423,7 @@ private struct UsageSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
-                Picker("Period", selection: Binding(get: { period }, set: select)) {
-                    Text("Today").tag(UsagePeriod.today)
-                    Text("7 days").tag(UsagePeriod.week)
-                    Text("90 days").tag(UsagePeriod.ninetyDays)
-                }
-                .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
+                PeriodPicker(period: period, select: select).equatable()
                 Spacer(minLength: 8)
                 if loading {
                     ProgressView().controlSize(.small).help("Reading logs")
@@ -516,6 +511,23 @@ private struct UsageSection: View {
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .accessibilityLabel(parts.map { "\($0.0.title) \(Int(($0.1 / total * 100).rounded()))%" }.joined(separator: ", "))
         }
+    }
+}
+
+/// The Today / 7 days / 90 days switch. SwiftUI's segmented picker leaks memory every time its body runs
+/// (on macOS 26), and the popover redraws every 30 seconds even while closed: 300 MB after 18 days.
+/// Comparing only the period means it redraws only when the period changes.
+private struct PeriodPicker: View, Equatable {
+    let period: UsagePeriod
+    let select: (UsagePeriod) -> Void
+    static func == (a: Self, b: Self) -> Bool { a.period == b.period }
+    var body: some View {
+        Picker("Period", selection: Binding(get: { period }, set: select)) {
+            Text("Today").tag(UsagePeriod.today)
+            Text("7 days").tag(UsagePeriod.week)
+            Text("90 days").tag(UsagePeriod.ninetyDays)
+        }
+        .pickerStyle(.segmented).labelsHidden().controlSize(.small).fixedSize()
     }
 }
 

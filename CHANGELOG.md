@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.6 - 2026-12-19
+
+### Fixed
+
+- Memory no longer grows the longer the app runs. One copy reached 337 MB after 18 days; it now stays flat.
+- The top of the popover stays under the menu bar when its height changes, such as when switching between Today, 7 days and 90 days. Only the bottom moves.
+
+### Changed
+
+- Prices for new models, including gpt-6.3-astra, and updated prices for gpt-5.6 and Gemini 4 Argon.
+
 ## 0.3.5 - 2026-12-01
 
 ### Fixed

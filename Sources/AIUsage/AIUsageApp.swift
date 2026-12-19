@@ -20,26 +20,22 @@ enum LaunchOptions {
 @main
 struct AIUsageApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    @StateObject private var store = MonitorStore(preview: LaunchOptions.preview, previewState: LaunchOptions.previewState)
 
+    // The menu bar icon and popover are StatusPopover, set up by the delegate.
     var body: some Scene {
-        MenuBarExtra {
-            MonitorView(store: store)
-        } label: {
-            Image(nsImage: AppImages.menuBar)
-                .accessibilityLabel("AI Usage. Claude \(store.menuValue(.claude)). Codex \(store.menuValue(.codex)).")
-        }
-        .menuBarExtraStyle(.window)
-
-        Settings { SettingsView(store: store) }
+        Settings { SettingsView(store: delegate.store) }
     }
 }
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// The one store, shared by the popover and Settings.
+    let store = MonitorStore(preview: LaunchOptions.preview, previewState: LaunchOptions.previewState)
+    private var popover: StatusPopover?
     private var previewWindow: NSWindow?
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        popover = StatusPopover(store: store)
         NSApp.appearance = AppearanceChoice(rawValue: UserDefaults.standard.string(forKey: "appearance") ?? "")?.appearance
         if let flag = CommandLine.arguments.firstIndex(of: "--render-preview"), CommandLine.arguments.indices.contains(flag + 1) {
             renderPreviews(to: URL(fileURLWithPath: CommandLine.arguments[flag + 1]))
