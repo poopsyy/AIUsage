@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.7 - 2026-12-22
+
+### Changed
+
+- Prices for Claude Opus 5.6 and Claude Sonnet 5.6, which showed without a cost.
+
 ## 0.3.6 - 2026-12-19
 
 ### Fixed

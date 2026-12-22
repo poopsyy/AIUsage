@@ -194,6 +194,8 @@ final class UsageHistoryTests {
         expectTrue(bundled.models.count > 100)
         expectTrue(bundled.rate(for: "claude-opus-4-6") != nil)
         expectTrue(bundled.rate(for: "gpt-5.1-codex") != nil)
+        expectTrue(bundled.rate(for: "claude-opus-5-6") != nil)
+        expectTrue(bundled.rate(for: "claude-sonnet-5-6[1m]") != nil)
     }
 
     func testClaudeRepeatedBlocks() async throws {
